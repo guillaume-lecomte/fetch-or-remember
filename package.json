@@ -1,0 +1,32 @@
+{
+  "name": "fetch-or-remember",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RAG vs CAG on a family recipe box: a measured comparison of retrieval and cache-augmented generation.",
+  "license": "MIT",
+  "author": "Guillaume Lecomte",
+  "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.76.0"
+  }
+}
