@@ -76,9 +76,16 @@ export class PgVectorStore implements VectorStore {
   private readonly pool: pg.Pool;
 
   constructor(connectionString: string) {
-    this.pool = new pg.Pool({ connectionString });
-    this.pool.on('connect', (client) => {
-      void pgvector.registerTypes(client);
+    // The extension must exist before its types can be registered on a fresh database, so every
+    // new connection makes sure of it first. The pool waits for this before handing the client out.
+    const onConnect = async (client: pg.ClientBase) => {
+      await client.query('CREATE EXTENSION IF NOT EXISTS vector');
+      await pgvector.registerTypes(client);
+    };
+    // pg-pool awaits a promise returned by onConnect, although its type says void.
+    this.pool = new pg.Pool({
+      connectionString,
+      onConnect: onConnect as unknown as (client: pg.ClientBase) => void,
     });
   }
 
