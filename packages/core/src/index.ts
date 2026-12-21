@@ -6,3 +6,4 @@ export * from './mock-provider.js';
 export * from './anthropic-provider.js';
 export * from './recording-provider.js';
 export * from './pricing.js';
+export * from './prompt.js';
