@@ -54,6 +54,25 @@ if (values.help) {
 }
 
 const root = resolve(import.meta.dirname, '../../../..');
+// Optional .env at the repository root (see .env.example); variables already set win.
+try {
+  process.loadEnvFile(join(root, '.env'));
+} catch {
+  // No .env file: rely on the environment.
+}
+
+if (!['mock', 'anthropic'].includes(values.provider)) {
+  console.error(`Unknown --provider "${values.provider}": use mock or anthropic`);
+  process.exit(1);
+}
+if (values.record && values.provider !== 'anthropic') {
+  console.error('--record calls the real model: add --provider anthropic');
+  process.exit(1);
+}
+if (values.record && values.replay) {
+  console.error('--record and --replay cannot be used together');
+  process.exit(1);
+}
 const recordings = join(root, 'recordings', values.model);
 const strategies = values.strategies.split(',').filter(isStrategy);
 

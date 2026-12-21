@@ -4,7 +4,7 @@ Should your assistant **fetch** the right page each time it is asked (RAG), or *
 
 The same 100 questions are asked to three strategies on a box of 20, 200 and 2,000 recipes. Every answer is graded against an exact ground truth, and every call is priced. The output is two charts: how accuracy holds up as the box grows, and from how many questions per hour remembering becomes cheaper than fetching.
 
-Everything runs locally against a mock model with no API key. Real answers are recorded once with Claude and replayed, so anyone can reproduce them for free.
+Everything runs locally against a mock model, with no API key and no cost. The mock reproduces the prompt-cache mechanics and the prices faithfully, not the answers: the cost side is measured here, the accuracy side needs one recorded run with Claude, which the benchmark can then replay for free.
 
 ## RAG and CAG with a recipe box
 
@@ -83,32 +83,36 @@ Grading is exact and involves no model ([`packages/verify`](packages/verify)): a
 | H4  | CAG only pays off above some traffic, because the cache expires after 5 minutes                                            | CAG is cheaper than RAG even at one question per hour                      |
 | H5  | Correcting one recipe is cheap for RAG and costs CAG a full cache write                                                    | The CAG rewrite is negligible next to the RAG update                       |
 
-These are expectations written before the real run. The results section reports what happened, including where they were wrong.
+These are expectations written before any real run. The mock results below test H4 and H5 on cost; H1 to H3 need a run with a real model.
 
 ## Quickstart
 
 Requirements: Node 24 (22 works) with corepack, and Docker for PostgreSQL.
 
 ```bash
-git clone <this-repo> fetch-or-remember && cd fetch-or-remember
+git clone https://github.com/guillaume-lecomte/fetch-or-remember.git && cd fetch-or-remember
 corepack enable && pnpm install
 docker compose up -d postgres
 export DATABASE_URL=postgres://recipes:recipes@localhost:5432/recipe_box
 
 pnpm bench --sizes 20,200            # mock model: no key, shows cost and cache behaviour only
-pnpm bench --replay                  # replays the recorded real answers, no key needed
 ```
 
 The first run with the default embedder downloads all-MiniLM-L6-v2 (about 90 MB) from Hugging Face. `--embedder hash` uses a lexical stand-in that needs no download (and retrieves much worse). `--store memory` runs without PostgreSQL. `pnpm bench --help` lists every option.
 
 Each run writes `answers.csv` (one line per question and strategy), `results.md`, `accuracy.svg` and `traffic.svg` under `results/`.
 
-To record real answers yourself:
+Settings can also go in a `.env` file at the root (copy `.env.example`); variables already exported win.
+
+To record real answers yourself, then replay them for free:
 
 ```bash
-ant auth login                       # or export ANTHROPIC_API_KEY=...
-pnpm bench --provider anthropic --record
+ant auth login                       # or ANTHROPIC_API_KEY in .env
+pnpm bench --provider anthropic --record --sizes 20,200
+pnpm bench --replay --sizes 20,200   # no key, no cost, same answers
 ```
+
+Recordings are written under `recordings/<model>/`; commit them to share the run.
 
 A full run asks 900 questions (100 × 3 strategies × 3 sizes) and costs roughly $60 on Claude Opus 5.5 (estimate: 300 output tokens per answer, prices of 2026-12-21). About $46 of it is CAG on the 2,000-recipe box, mostly its 21 cache writes of about 380,000 tokens each (the first question, then every edited recipe). `--sizes 20,200` costs about $12.
 
@@ -121,7 +125,7 @@ A full run asks 900 questions (100 × 3 strategies × 3 sizes) and costs roughly
 
 ## Results
 
-**Status: real recordings pending.** The numbers below come from the mock model: its answers are placeholders, so accuracy is meaningless (0% by construction); only token counts and cache behaviour are real mechanics, with token counts estimated at 4 characters per token. Full output: [docs/results-mock.md](docs/results-mock.md).
+**These numbers come from the mock model.** Its answers are placeholders, so it reports no accuracy; what it measures is cost and cache behaviour, with token counts estimated at 4 characters per token and placeholder-length answers. A recorded run with a real model is the next step. Full output: [docs/results-mock.md](docs/results-mock.md).
 
 ![Cost per question versus traffic, mock model](docs/media/traffic-mock.svg)
 
@@ -133,11 +137,11 @@ What the mock run already shows (prices: Claude Opus 5.5, checked 2026-12-21):
 | 200 recipes   | $0.190          | $0.00771        | $0.00757       | never                 |
 | 2,000 recipes | $1.888          | $0.076          | $0.00750       | never                 |
 
-On these simulated counts, a warm cache only beats retrieval while the box is about the size of what RAG puts in the prompt anyway (a few thousand tokens). Real answers are longer than the mock's, which shifts the output side; the recorded run will confirm or contradict this.
+On these simulated counts, a warm cache only beats retrieval while the box is about the size of what RAG puts in the prompt anyway (a few thousand tokens). Real answers are longer than the mock's, which adds the same output cost to every strategy and moves the break-even; a recorded run would confirm or contradict this.
 
 ## When to choose which
 
-To be confirmed by the recorded run; the reasoning behind each row is in the hypotheses above.
+Rows on cost follow from the mock run above; rows on accuracy are the hypotheses, not yet measured.
 
 | Your situation                                                                            | Lean towards                                                        |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |

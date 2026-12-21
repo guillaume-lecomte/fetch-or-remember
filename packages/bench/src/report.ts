@@ -242,21 +242,28 @@ export function buildReport(
     ...cells.map((c) =>
       c.failed
         ? `| ${thousands(c.size)} | ${LABEL[c.strategy]} | does not fit | | | | |`
-        : `| ${thousands(c.size)} | ${LABEL[c.strategy]} | ${c.correct}/${c.n} (${pct(c.correct / c.n)}) | ${pct(c.low)} to ${pct(c.high)} | ${thousands(c.meanInputTokens)} | ${usd(c.meanCost)} | ${thousands(c.p50Latency)} ms |`,
+        : `| ${thousands(c.size)} | ${LABEL[c.strategy]} | ${simulated ? 'n/a (mock)' : `${c.correct}/${c.n} (${pct(c.correct / c.n)})`} | ${simulated ? 'n/a' : `${pct(c.low)} to ${pct(c.high)}`} | ${thousands(c.meanInputTokens)} | ${usd(c.meanCost)} | ${thousands(c.p50Latency)} ms |`,
     ),
     '',
-    '## Accuracy by question category',
-    '',
-    `| Box | Strategy | ${CATEGORIES.join(' | ')} |`,
-    `| --- | --- | ${CATEGORIES.map(() => '---').join(' | ')} |`,
-    ...cells.map((c) => {
-      const rows = result.rows.filter((r) => r.size === c.size && r.strategy === c.strategy);
-      return `| ${thousands(c.size)} | ${LABEL[c.strategy]} | ${CATEGORIES.map((cat) => {
-        const mine = rows.filter((r) => r.category === cat);
-        return mine.length ? `${mine.filter((r) => r.correct).length}/${mine.length}` : '';
-      }).join(' | ')} |`;
-    }),
-    '',
+    ...(simulated
+      ? [
+          'The mock model does not read the cards, so it is never graded correct: accuracy appears only in runs with a real model (`--provider anthropic --record`, then `--replay`).',
+          '',
+        ]
+      : [
+          '## Accuracy by question category',
+          '',
+          `| Box | Strategy | ${CATEGORIES.join(' | ')} |`,
+          `| --- | --- | ${CATEGORIES.map(() => '---').join(' | ')} |`,
+          ...cells.map((c) => {
+            const rows = result.rows.filter((r) => r.size === c.size && r.strategy === c.strategy);
+            return `| ${thousands(c.size)} | ${LABEL[c.strategy]} | ${CATEGORIES.map((cat) => {
+              const mine = rows.filter((r) => r.category === cat);
+              return mine.length ? `${mine.filter((r) => r.correct).length}/${mine.length}` : '';
+            }).join(' | ')} |`;
+          }),
+          '',
+        ]),
     '## When does CAG pay off? (modelled)',
     '',
     'CAG cost per question depends on whether the cache is still warm (5-minute TTL). With questions arriving at random, the share that find it warm is 1 - e^(-rate × 5 min). The break-even is the traffic above which CAG costs less per question than filtered RAG.',

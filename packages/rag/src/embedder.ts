@@ -64,7 +64,7 @@ export class LocalEmbedder implements Embedder {
   async embed(texts: string[]): Promise<number[][]> {
     const extract = await this.load();
     const vectors: number[][] = [];
-    // Small batches keep memory flat on the 2'000-recipe box.
+    // Small batches keep memory flat on the 2,000-recipe box.
     for (let i = 0; i < texts.length; i += 32) {
       const output = await extract(texts.slice(i, i + 32), { pooling: 'mean', normalize: true });
       vectors.push(...output.tolist());
