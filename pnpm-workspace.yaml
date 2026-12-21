@@ -1,6 +1,10 @@
 packages:
   - packages/*
 
+allowBuilds:
+  onnxruntime-node: true
+  protobufjs: false
+
 # Single source of truth for dependency versions shared across packages.
 catalog:
   typescript: ~6.0.3

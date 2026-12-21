@@ -30,7 +30,6 @@ jobs:
     env:
       DATABASE_URL: postgres://recipes:recipes@localhost:5432/recipe_box_test
       # Always the mock provider in CI: deterministic, free, no secret needed.
-      LLM_PROVIDER: mock
     steps:
       - uses: actions/checkout@v4
       - run: corepack enable

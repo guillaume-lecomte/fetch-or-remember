@@ -1,0 +1,25 @@
+# USD per million tokens. Cache multipliers are applied to the input price.
+# Source: https://platform.claude.com/docs/en/build-with-claude/prompt-caching (pricing table),
+# checked 2026-12-21. Re-check before quoting any dollar figure.
+checkedAt: '2026-12-21'
+source: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+models:
+  claude-opus-5-5:
+    input: 4.0
+    output: 20.0
+    cacheWrite5m: 5.0
+    cacheWrite1h: 8.0
+    cacheRead: 0.20
+  claude-sonnet-5-5:
+    input: 2.0
+    output: 10.0
+    cacheWrite5m: 2.5
+    cacheWrite1h: 4.0
+    cacheRead: 0.10
+  # The mock model is priced like Opus 5.5 so simulated runs show realistic proportions.
+  mock:
+    input: 4.0
+    output: 20.0
+    cacheWrite5m: 5.0
+    cacheWrite1h: 8.0
+    cacheRead: 0.20

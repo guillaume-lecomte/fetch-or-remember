@@ -1,0 +1,39 @@
+{
+  "name": "@fetch-or-remember/rag",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Retrieval-augmented pipelines: naive top-k and top-k with metadata filters, on PostgreSQL + pgvector.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fetch-or-remember/core": "workspace:*",
+    "@fetch-or-remember/dataset": "workspace:*",
+    "@huggingface/transformers": "^4.3.2",
+    "pg": "^8.23.1",
+    "pgvector": "^0.3.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

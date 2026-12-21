@@ -1,0 +1,34 @@
+{
+  "name": "@fetch-or-remember/cag",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cache-augmented generation: the whole recipe box preloaded in a cached prompt.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fetch-or-remember/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@fetch-or-remember/dataset": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
