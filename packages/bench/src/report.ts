@@ -18,12 +18,12 @@ const COLOR: Record<Strategy, string> = {
 };
 const INK = { primary: '#191919', secondary: '#666666', grid: '#e6e6e6', surface: '#ffffff' };
 
-const pct = (x: number) => `${Math.round(x * 100)} %`;
-const usd = (x: number) => (x >= 0.01 ? `${x.toFixed(3)} $` : `${(x * 1000).toFixed(2)} $ / 1'000`);
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const usd = (x: number) => `$${x >= 0.01 ? x.toFixed(3) : x.toFixed(5)}`;
 const thousands = (n: number) =>
   Math.round(n)
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 export interface Cell {
   size: number;
@@ -141,7 +141,7 @@ function accuracyChart(cells: Cell[]): string {
     );
   }
   parts.push(
-    `<text x="${left}" y="${H - 8}" font-size="10" fill="${INK.secondary}">Dot: share correct. Bar: 95 % interval (Wilson). ${cells.some((c) => c.simulated) ? 'SIMULATED run (mock model): accuracy is meaningless.' : ''}</text>`,
+    `<text x="${left}" y="${H - 8}" font-size="10" fill="${INK.secondary}">Dot: share correct. Bar: 95% interval (Wilson). ${cells.some((c) => c.simulated) ? 'SIMULATED run (mock model): accuracy is meaningless.' : ''}</text>`,
   );
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="system-ui, sans-serif">${parts.join('')}</svg>\n`;
 }
@@ -204,7 +204,7 @@ function trafficChart(cells: Cell[]): string {
     }
   });
   parts.push(
-    `<text x="20" y="${H - 8}" font-size="10" fill="${INK.secondary}">Y axis: US dollars per 1'000 questions, own scale per panel.${cells.some((c) => c.simulated) ? ' SIMULATED token counts (mock model).' : ''}</text>`,
+    `<text x="20" y="${H - 8}" font-size="10" fill="${INK.secondary}">Y axis: US dollars per 1,000 questions, own scale per panel.${cells.some((c) => c.simulated) ? ' SIMULATED token counts (mock model).' : ''}</text>`,
   );
   // Legend on its own row under the title.
   STRATEGIES.forEach((s, k) => {
@@ -237,7 +237,7 @@ export function buildReport(
     '',
     '## Accuracy, cost and latency',
     '',
-    '| Box | Strategy | Correct | 95 % interval | Input tokens / question | Cost / question | Median latency |',
+    '| Box | Strategy | Correct | 95% interval | Input tokens / question | Cost / question | Median latency |',
     '| --- | --- | --- | --- | --- | --- | --- |',
     ...cells.map((c) =>
       c.failed
