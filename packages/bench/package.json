@@ -1,0 +1,40 @@
+{
+  "name": "@fetch-or-remember/bench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs every question through every strategy on every box size, models traffic, writes results and charts.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fetch-or-remember/core": "workspace:*",
+    "@fetch-or-remember/dataset": "workspace:*",
+    "@fetch-or-remember/rag": "workspace:*",
+    "@fetch-or-remember/cag": "workspace:*",
+    "@fetch-or-remember/verify": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "bin": {
+    "bench": "./dist/bin/bench.js"
+  }
+}

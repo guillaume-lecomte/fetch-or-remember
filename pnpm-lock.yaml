@@ -209,6 +209,34 @@ importers:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0)(typescript@6.0.3)
 
+  packages/bench:
+    dependencies:
+      '@fetch-or-remember/cag':
+        specifier: workspace:*
+        version: link:../cag
+      '@fetch-or-remember/core':
+        specifier: workspace:*
+        version: link:../core
+      '@fetch-or-remember/dataset':
+        specifier: workspace:*
+        version: link:../dataset
+      '@fetch-or-remember/rag':
+        specifier: workspace:*
+        version: link:../rag
+      '@fetch-or-remember/verify':
+        specifier: workspace:*
+        version: link:../verify
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(yaml@2.9.1))
+
   packages/cag:
     dependencies:
       '@fetch-or-remember/core':
